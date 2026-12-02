@@ -155,6 +155,23 @@ UNKAI requires precomputed per-residue protein embeddings with dimensionality 25
 * Hugging Face dataset repository: `ukaikotaro/UNKAI-embeddings`
 https://huggingface.co/datasets/ukaikotaro/UNKAI-embeddings
 
+Proteins not included in `UNKAI-embeddings` need their embeddings computed with ESM C 6B (`esmc-6b-2024-12`), which is available only through the EvolutionaryScale Forge API (an API token is required). Smaller ESM C models produce embeddings of a different dimensionality and cannot be used with UNKAI.
+
+```python
+import numpy as np
+from esm.sdk.forge import ESM3ForgeInferenceClient
+from esm.sdk.api import ESMProtein, LogitsConfig
+
+client = ESM3ForgeInferenceClient(
+    model="esmc-6b-2024-12",
+    url="https://forge.evolutionaryscale.ai",
+    token="<YOUR_FORGE_API_TOKEN>",
+)
+protein_tensor = client.encode(ESMProtein(sequence=sequence))
+output = client.logits(protein_tensor, LogitsConfig(sequence=True, return_embeddings=True))
+np.save(f"{accession}_embedding.npy", output.embeddings.cpu().numpy())
+```
+
 ## Citation
 
 If you use UNKAI in your research, please cite:
