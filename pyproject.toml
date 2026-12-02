@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unkai"
+version = "0.1.0"
+description = "UNKAI: predicting whether two proteins share an enzymatic reaction from ESM-C residue embeddings"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Kotaro Ukai" }]
+requires-python = ">=3.9"
+dependencies = [
+    "numpy",
+    "torch>=2.0",
+    "huggingface_hub>=0.20",
+]
+
+[project.urls]
+Homepage = "https://github.com/ukai3313/UNKAI"
+Paper = "https://doi.org/10.34133/csbj.0206"
+
+[project.scripts]
+unkai-predict = "unkai.predict:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

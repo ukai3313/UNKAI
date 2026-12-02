@@ -50,18 +50,46 @@ where `L` is the protein sequence length.
 ## Installation
 
 ```bash
-git clone https://github.com/ukai3313/UNKAI.git
-cd UNKAI
-pip install -r requirements.txt
+pip install git+https://github.com/ukai3313/UNKAI.git
 ```
 
-## Inference
-
-Add the source directory to `PYTHONPATH`:
+or, from a clone:
 
 ```bash
-export PYTHONPATH="$PWD/src"
+git clone https://github.com/ukai3313/UNKAI.git
+cd UNKAI
+pip install .
 ```
+
+## Python API
+
+Weights are downloaded from Hugging Face (`ukaikotaro/UNKAI`) on first use; pass `checkpoint="/path/to/model.pth"` to use a local file.
+
+```python
+from unkai import UNKAI
+
+model = UNKAI.from_pretrained("seen_unseen")  # or "original"
+
+# one pair of UniProt accessions (reads <ACC>_embedding.npy)
+p = model.predict_accessions("Q6GZV6", "Q6GZN7", embeddings_dir="/path/to/embeddings")
+
+# many pairs at once (returns a NumPy array of probabilities)
+scores = model.predict_pairs(
+    [("Q6GZV6", "Q6GZN7"), ("P69905", "P68871")],
+    embeddings_dir="/path/to/embeddings",
+    batch_size=32,
+)
+
+# embeddings already in memory: arrays or tensors of shape (L, 2560) or (1, L, 2560)
+p = model.predict(embedding1, embedding2)
+scores = model.predict_batch([(embedding1, embedding2), (embedding3, embedding4)])
+```
+
+Scores are probabilities that the two proteins share an enzymatic reaction. `model.label(p)` returns 1 when `p >= model.threshold` (default 0.5; set `threshold=` in `from_pretrained`).
+
+## Command line
+
+After installation, `unkai-predict` (or `python -m unkai.predict`) scores one pair. `--checkpoint` is optional; without it the weights are downloaded from Hugging Face.
 
 ### Original model
 
@@ -126,9 +154,11 @@ UNKAI/
 ├── src/
 │   └── unkai/
 │       ├── __init__.py
+│       ├── api.py
 │       ├── model.py
 │       └── predict.py
-├── examples/
+├── tests/
+├── pyproject.toml
 ├── requirements.txt
 ├── README.md
 └── LICENSE
